@@ -330,7 +330,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
   <div class="wbox">
     <h1>對話備份閱讀器</h1>
     <p class="sub">適用卿卿我我「下載聊天內容」匯出的 .txt 檔</p>
-    <div id="drop"><b>把 .txt 拖曳到這裡，或點一下選擇檔案</b><span>可以一次選好幾個檔案；匯入時會比對內容，讓你確認要放進哪個視窗</span></div>
+    <div id="drop"><b>把 .txt 或完整備份檔拖曳到這裡，或點一下選擇檔案</b><span>可以一次選好幾個檔案；匯入時會比對內容，讓你確認要放進哪個視窗</span></div>
     <div class="steps"><b>怎麼取得備份檔？</b>
       <ol>
         <li>打開想備份的聊天室，點右上角選單</li>
@@ -338,7 +338,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
         <li>回到這裡匯入，就能用聊天室的樣子瀏覽</li>
       </ol>
     </div>
-    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
+    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」，把 .json 檔傳到新裝置，在這裡匯入就能接著用。<br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
   </div>
 </div>
 
@@ -351,7 +351,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
 <div id="ctx-shade" class="hidden"></div>
 <div id="ctx" class="hidden"></div>
 <div id="dragcover" class="hidden">放開以匯入 .txt</div>
-<input type="file" id="file-in" accept=".txt,text/plain" multiple hidden>
+<input type="file" id="file-in" accept=".txt,.json,text/plain,application/json" multiple hidden>
 <input type="file" id="img-in" accept="image/*" hidden>
 
 <script id="app-src">
@@ -483,8 +483,11 @@ function mergeInto(room, p){
   return a;
 }
 function createRoom(p, name){
-  var room = migrate({ id: uid(), v: 2, title: p.title, name: name || p.name, char: p.char, user: p.user, userName: p.user,
-    exportedAt: p.exportedAt, messages: p.messages, settings: {}, bookmarks: {}, cats: [], created: Date.now() });
+  var f = p.full || {};
+  var keepId = f.id && !S.rooms.some(function(r){ return r.id === f.id; });
+  var room = migrate({ id: keepId ? f.id : uid(), v: 2, title: p.title, name: name || p.name, char: p.char, user: p.user, userName: f.userName || p.user,
+    exportedAt: p.exportedAt, messages: p.messages, settings: JSON.parse(JSON.stringify(f.settings || {})),
+    bookmarks: JSON.parse(JSON.stringify(f.bookmarks || {})), cats: JSON.parse(JSON.stringify(f.cats || [])), created: Date.now() });
   S.rooms.push(room);
   return room;
 }
@@ -869,7 +872,9 @@ function openSettings(){
       '<p class="hint">iPhone／iPad：用 Safari 開啟這個網址 → 分享 → 加入主畫面。<br>Android：Chrome 右上選單 → 安裝應用程式（或加到主畫面）。<br>電腦版 Chrome／Edge：網址列右側的安裝圖示。<br>安裝後可以離線開啟；資料仍然只存在那台裝置上。</p></div>';
   }
   if (!READONLY) {
-    h += '<div class="sec"><h4>匯入與匯出</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-more">匯入更多 txt</button><button class="btn pri" id="s-export">匯出成網頁檔</button></div>' +
+    h += '<div class="sec"><h4>跨裝置（完整備份）</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="s-full">匯出完整備份</button><button class="btn" id="s-full-in">匯入完整備份</button></div>' +
+      '<p class="hint">完整備份包含<b>所有視窗</b>的對話、書籤、分類、頭像和設定，是一個 .json 檔。<br>換手機或電腦時：在這台裝置按「匯出完整備份」→ 用 AirDrop、iCloud 雲碟、LINE 等方式傳到另一台裝置 → 在那台裝置打開這個網址，按「匯入完整備份」選這個檔案。<br>匯入時會逐一比對視窗，相同的內容會自動合併，書籤也會一起合併，不會重複。<br>檔案不會經過任何伺服器；裡面有全部的對話內容，傳送時請注意不要傳錯人。</p></div>';
+    h += '<div class="sec"><h4>匯入與匯出</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-more">匯入更多 txt</button><button class="btn" id="s-export">匯出成網頁檔</button></div>' +
       '<p class="hint">匯出的 .html 是一個獨立檔案，包含這個視窗的全部對話、書籤、頭像和背景，雙擊就能用瀏覽器打開。<b>放上網路前請想清楚：拿到網址的人都能看到全部內容。</b></p></div>' +
       '<div class="sec"><h4>刪除</h4><button class="btn danger" id="s-del">刪除這個視窗</button><p class="hint">只會刪除這個瀏覽器裡的資料，不影響原始 txt 檔和卿卿我我裡的聊天室。</p></div>';
   }
@@ -918,6 +923,8 @@ function openSettings(){
   $('#s-shot').onclick = function(){ closeDrawer(); enterSelect(); };
   var more = $('#s-more'); if (more) more.onclick = function(){ closeDrawer(); $('#file-in').click(); };
   var ex = $('#s-export'); if (ex) ex.onclick = exportHTML;
+  var fx = $('#s-full'); if (fx) fx.onclick = exportFull;
+  var fi = $('#s-full-in'); if (fi) fi.onclick = function(){ closeDrawer(); $('#file-in').click(); };
   var del = $('#s-del'); if (del) del.onclick = function(){
     if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '再按一次確認刪除「' + room.name + '」'; return; }
     S.rooms = S.rooms.filter(function(r){ return r !== room; });
@@ -1232,8 +1239,10 @@ function makeShots(list, W){
 /* ================= 匯入 ================= */
 var Q = [], IMPORTING = false, lastTarget = null;
 function readFiles(files){
+  var jsons = Array.prototype.filter.call(files, function(f){ return /\.json$/i.test(f.name) || f.type === 'application/json'; });
   files = Array.prototype.filter.call(files, function(f){ return /\.txt$/i.test(f.name) || f.type === 'text/plain'; });
-  if (!files.length) { toast('請選擇 .txt 檔'); return; }
+  if (jsons.length) readBackups(jsons);
+  if (!files.length) { if (!jsons.length) toast('請選擇 .txt 或完整備份檔（.json）'); return; }
   Promise.all(files.map(function(f){ return f.text().then(function(t){ return parseExport(t, f.name); }); })).then(function(parsed){
     var bad = parsed.filter(function(p){ return !p.messages.length; });
     parsed = parsed.filter(function(p){ return p.messages.length; });
@@ -1269,9 +1278,19 @@ function importDialog(p){
     lastTarget = nr; toast('已建立新視窗：' + nr.name + '（' + nr.messages.length + ' 則）');
     return nextImport();
   }
+  if (p.fromBackup) {
+    var same = cands.filter(function(x){ return x.r.id === p.full.id && x.a.st === 'contained' && !x.a.changed; })[0];
+    if (same) {
+      var nb = mergeExtras(same.r, p.full);
+      DB.put(same.r).catch(function(){});
+      lastTarget = lastTarget || same.r;
+      if (nb) toast('「' + same.r.name + '」內容相同，補上 ' + nb + ' 個書籤');
+      return nextImport();
+    }
+  }
   var good = cands.filter(function(x){ return x.a.st === 'continue' || x.a.st === 'contained'; });
   var choice = good.length === 1 ? good[0].r.id : (good.length > 1 ? '' : 'new');
-  var h = '<h3>匯入：' + esc(p.name) + '</h3><p class="hint" style="margin:0">' + esc(p.title) + '・' + esc(p.range) + '・' + p.messages.length + ' 則' + (Q.length ? '（後面還有 ' + Q.length + ' 個檔案）' : '') + '</p>' +
+  var h = '<h3>' + (p.fromBackup ? '完整備份：' : '匯入：') + esc(p.name) + '</h3><p class="hint" style="margin:0">' + esc(p.title) + '・' + esc(p.range) + '・' + p.messages.length + ' 則' + (Q.length ? '（後面還有 ' + Q.length + ' 個' + (Q[0].fromBackup ? '視窗' : '檔案') + '）' : '') + '</p>' +
     '<p style="margin:14px 0 4px;font-weight:600">這個檔案要對應到哪個視窗？</p>' +
     (good.length > 1 ? '<p class="hint" style="margin:0">有好幾個視窗都對得上，請自己確認是哪一個。</p>' : '') +
     cands.map(function(x){
@@ -1282,7 +1301,7 @@ function importDialog(p){
     }).join('') +
     '<label class="cand" data-v="new"><input type="radio" name="imp" value="new"><div style="flex:1;min-width:0"><div class="t">＋ 建立新視窗</div><input type="text" class="inp" id="imp-name" value="' + esc(p.name) + '" style="width:100%;margin-top:6px"></div></label>' +
     '<div id="imp-prev" class="hint"></div><div id="imp-err" class="err hidden">請先選擇要對應的視窗</div>' +
-    '<div class="dlg-act"><button class="btn" id="imp-cancel">' + (Q.length ? '全部取消' : '取消') + '</button>' + (Q.length ? '<button class="btn" id="imp-skip">略過這個檔案</button>' : '') + '<button class="btn pri" id="imp-ok">匯入</button></div>';
+    '<div class="dlg-act"><button class="btn" id="imp-cancel">' + (Q.length ? '全部取消' : '取消') + '</button>' + (Q.length ? '<button class="btn" id="imp-skip">略過這個' + (p.fromBackup ? '視窗' : '檔案') + '</button>' : '') + '<button class="btn pri" id="imp-ok">匯入</button></div>';
   openDlg(h);
   var box = $('#dlg-box');
   function pick(v){
@@ -1311,12 +1330,82 @@ function importDialog(p){
     } else {
       room = S.rooms.filter(function(r){ return r.id === choice; })[0];
       var a = mergeInto(room, p);
+      if (p.full) mergeExtras(room, p.full);
       toast('已合併到「' + room.name + '」：新增 ' + a.added + ' 則' + (a.changed && a.newer ? '、更新 ' + a.changed + ' 則' : ''));
     }
     DB.put(room).catch(function(){ toast('儲存失敗：瀏覽器空間可能不足'); });
     lastTarget = room;
     nextImport();
   };
+}
+
+/* ================= 完整備份（跨裝置） ================= */
+function exportFull(){
+  if (!S.rooms.length) { toast('還沒有任何視窗可以備份'); return; }
+  var data = {
+    app: 'chat-backup-viewer', kind: 'full-backup', v: 1, exportedAt: new Date().toISOString(),
+    myAvatar: GLOBAL_MY,
+    rooms: S.rooms.map(function(r){ var o = Object.assign({}, r); delete o._ix; return o; })
+  };
+  var d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  var name = '對話備份_完整備份_' + stamp + '.json';
+  var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  var file = new File([blob], name, { type: 'application/json' });
+  var size = (blob.size / 1048576).toFixed(1) + ' MB';
+  if (COARSE && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file] }).then(function(){ toast('完整備份已送出（' + size + '）'); }).catch(function(){});
+  } else {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+    toast('已匯出 ' + name + '（' + size + '）');
+  }
+}
+function readBackups(files){
+  Promise.all(Array.prototype.map.call(files, function(f){
+    return f.text().then(function(t){ try { return { f: f, d: JSON.parse(t) }; } catch (e) { return { f: f, d: null }; } });
+  })).then(function(list){
+    var items = [];
+    list.forEach(function(x){
+      var d = x.d;
+      if (!d || d.app !== 'chat-backup-viewer' || d.kind !== 'full-backup' || !Array.isArray(d.rooms)) { toast(x.f.name + ' 不是這個工具的完整備份檔，已略過'); return; }
+      if (d.myAvatar && !GLOBAL_MY) { GLOBAL_MY = d.myAvatar; LS.set('cbv-my-avatar', d.myAvatar); }
+      d.rooms.forEach(function(r){
+        if (!r || !Array.isArray(r.messages) || !r.messages.length) return;
+        var full = migrate(JSON.parse(JSON.stringify(r)));
+        items.push({ title: full.title, char: full.char, user: full.user, range: rangeOf(full), exportedAt: full.exportedAt,
+          name: full.name, file: '完整備份', full: full, fromBackup: true,
+          messages: full.messages.map(function(m){ return { d: m.d, t: m.t, s: m.s, c: m.c, r: m.r, k: m.k }; }) });
+      });
+    });
+    if (!items.length) return;
+    toast('完整備份裡有 ' + items.length + ' 個視窗，逐一確認要放到哪裡');
+    Q = Q.concat(items);
+    if (!IMPORTING) { lastTarget = null; nextImport(); }
+  });
+}
+function mergeExtras(room, full){
+  var st = room.settings, fs = full.settings || {};
+  ['roomAvatar', 'charAvatar', 'myAvatar', 'bg'].forEach(function(k){ if (!st[k] && fs[k]) st[k] = fs[k]; });
+  if (fs.names) { st.names = st.names || {}; ['char', 'me'].forEach(function(k){ if (!st.names[k] && fs.names[k]) st.names[k] = fs.names[k]; }); }
+  var idMap = {};
+  (full.cats || []).forEach(function(c){
+    var ex = room.cats.filter(function(x){ return x.id === c.id || x.name === c.name; })[0];
+    if (!ex) { ex = { id: c.id, name: c.name }; room.cats.push(ex); }
+    idMap[c.id] = ex.id;
+  });
+  var added = 0;
+  Object.keys(full.bookmarks || {}).forEach(function(k){
+    if (!room._ix.has(k)) return;
+    var b = full.bookmarks[k], cats = (b.cats || []).map(function(id){ return idMap[id]; }).filter(Boolean);
+    var cur = room.bookmarks[k];
+    if (!cur) { room.bookmarks[k] = { cats: cats, note: b.note || '', at: b.at || Date.now() }; added++; }
+    else {
+      cats.forEach(function(c){ if (cur.cats.indexOf(c) < 0) cur.cats.push(c); });
+      if (!cur.note && b.note) cur.note = b.note;
+    }
+  });
+  return added;
 }
 
 /* ================= 匯出獨立網頁 ================= */
