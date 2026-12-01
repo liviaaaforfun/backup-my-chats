@@ -261,6 +261,11 @@ textarea.inp{width:100%;min-height:70px;resize:vertical;font:inherit}
 .cand .st{font-size:13px;margin-top:4px;line-height:1.6}
 #imp-prev{margin-top:10px}
 .err{color:#e2513f;font-size:13px;margin-top:8px}
+.boxcode{font:700 26px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:3px;text-align:center;padding:16px 8px;margin:12px 0 6px;border-radius:14px;background:var(--accent-soft);color:var(--text);user-select:all;-webkit-user-select:all}
+.boxin{width:100%;text-align:center;font:600 20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+.subh{font-weight:600;margin:14px 0 6px}
+.subh:first-child{margin-top:0}
+.wbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
 .shots img{width:100%;border:1px solid var(--line);border-radius:10px;margin-top:10px;display:block}
 .togs label{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 .togs input{width:20px;height:20px;accent-color:var(--accent)}
@@ -331,6 +336,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
     <h1>對話備份閱讀器</h1>
     <p class="sub">適用卿卿我我「下載聊天內容」匯出的 .txt 檔</p>
     <div id="drop"><b>把 .txt 或完整備份檔拖曳到這裡，或點一下選擇檔案</b><span>可以一次選好幾個檔案；匯入時會比對內容，讓你確認要放進哪個視窗</span></div>
+    <div class="wbtns"><button class="btn" id="w-box">🔑 輸入存檔碼</button></div>
     <div class="steps"><b>怎麼取得備份檔？</b>
       <ol>
         <li>打開想備份的聊天室，點右上角選單</li>
@@ -338,7 +344,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
         <li>回到這裡匯入，就能用聊天室的樣子瀏覽</li>
       </ol>
     </div>
-    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」，把 .json 檔傳到新裝置，在這裡匯入就能接著用。<br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
+    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器（除非你自己選擇產生存檔碼：資料會先在你的裝置上加密，暫存 3 天後自動刪除）。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」把 .json 檔傳過來，或是「產生存檔碼」後在這裡按「輸入存檔碼」，就能接著用。<br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
   </div>
 </div>
 
@@ -872,8 +878,12 @@ function openSettings(){
       '<p class="hint">iPhone／iPad：用 Safari 開啟這個網址 → 分享 → 加入主畫面。<br>Android：Chrome 右上選單 → 安裝應用程式（或加到主畫面）。<br>電腦版 Chrome／Edge：網址列右側的安裝圖示。<br>安裝後可以離線開啟；資料仍然只存在那台裝置上。</p></div>';
   }
   if (!READONLY) {
-    h += '<div class="sec"><h4>跨裝置（完整備份）</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="s-full">匯出完整備份</button><button class="btn" id="s-full-in">匯入完整備份</button></div>' +
-      '<p class="hint">完整備份包含<b>所有視窗</b>的對話、書籤、分類、頭像和設定，是一個 .json 檔。<br>換手機或電腦時：在這台裝置按「匯出完整備份」→ 用 AirDrop、iCloud 雲碟、LINE 等方式傳到另一台裝置 → 在那台裝置打開這個網址，按「匯入完整備份」選這個檔案。<br>匯入時會逐一比對視窗，相同的內容會自動合併，書籤也會一起合併，不會重複。<br>檔案不會經過任何伺服器；裡面有全部的對話內容，傳送時請注意不要傳錯人。</p></div>';
+    h += '<div class="sec"><h4>跨裝置</h4>' +
+      '<p class="subh">📁 完整備份檔</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-full">匯出完整備份</button><button class="btn" id="s-full-in">匯入完整備份</button></div>' +
+      '<p class="hint">把<b>所有視窗</b>的對話、書籤、分類、頭像和設定存成一個 .json 檔，用 AirDrop、iCloud 雲碟、LINE 等方式傳到另一台裝置，在那台裝置按「匯入完整備份」。檔案不會經過任何伺服器。</p>' +
+      '<p class="subh">🔑 存檔碼</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-box">產生存檔碼</button><button class="btn" id="s-box-in">輸入存檔碼</button></div>' + boxLastHTML() +
+      '<p class="hint">不用傳檔案：在這台裝置產生一組存檔碼，到另一台裝置打開這個網址、輸入存檔碼，就能把資料載回來。<br>資料會先在這台裝置上<b>加密</b>才上傳，伺服器只存得到一包亂碼，作者也看不到內容。<b>3 天後自動刪除</b>，期間內可以在好幾台裝置使用同一組碼。<br>存檔碼就是鑰匙：拿到碼的人就能看到全部內容，請不要貼在公開的地方。</p>' +
+      '<p class="hint">兩種方式匯入時都會逐一比對視窗，相同的內容自動合併，書籤也會一起合併，不會重複。</p></div>';
     h += '<div class="sec"><h4>匯入與匯出</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-more">匯入更多 txt</button><button class="btn" id="s-export">匯出成網頁檔</button></div>' +
       '<p class="hint">匯出的 .html 是一個獨立檔案，包含這個視窗的全部對話、書籤、頭像和背景，雙擊就能用瀏覽器打開。<b>放上網路前請想清楚：拿到網址的人都能看到全部內容。</b></p></div>' +
       '<div class="sec"><h4>刪除</h4><button class="btn danger" id="s-del">刪除這個視窗</button><p class="hint">只會刪除這個瀏覽器裡的資料，不影響原始 txt 檔和卿卿我我裡的聊天室。</p></div>';
@@ -925,6 +935,10 @@ function openSettings(){
   var ex = $('#s-export'); if (ex) ex.onclick = exportHTML;
   var fx = $('#s-full'); if (fx) fx.onclick = exportFull;
   var fi = $('#s-full-in'); if (fi) fi.onclick = function(){ closeDrawer(); $('#file-in').click(); };
+  var bx = $('#s-box'); if (bx) bx.onclick = function(){ closeDrawer(); boxCreate(); };
+  var bi = $('#s-box-in'); if (bi) bi.onclick = function(){ closeDrawer(); boxEnter(); };
+  var bc = $('#s-box-copy'); if (bc) bc.onclick = function(){ copyText(BOX_LAST.code, '已複製存檔碼'); };
+  var bd = $('#s-box-del'); if (bd) bd.onclick = function(){ boxDelete(BOX_LAST.code, function(){ openSettings(); }); };
   var del = $('#s-del'); if (del) del.onclick = function(){
     if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '再按一次確認刪除「' + room.name + '」'; return; }
     S.rooms = S.rooms.filter(function(r){ return r !== room; });
@@ -1340,13 +1354,16 @@ function importDialog(p){
 }
 
 /* ================= 完整備份（跨裝置） ================= */
-function exportFull(){
-  if (!S.rooms.length) { toast('還沒有任何視窗可以備份'); return; }
-  var data = {
+function buildFull(){
+  return {
     app: 'chat-backup-viewer', kind: 'full-backup', v: 1, exportedAt: new Date().toISOString(),
     myAvatar: GLOBAL_MY,
     rooms: S.rooms.map(function(r){ var o = Object.assign({}, r); delete o._ix; return o; })
   };
+}
+function exportFull(){
+  if (!S.rooms.length) { toast('還沒有任何視窗可以備份'); return; }
+  var data = buildFull();
   var d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
   var name = '對話備份_完整備份_' + stamp + '.json';
   var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -1364,11 +1381,13 @@ function exportFull(){
 function readBackups(files){
   Promise.all(Array.prototype.map.call(files, function(f){
     return f.text().then(function(t){ try { return { f: f, d: JSON.parse(t) }; } catch (e) { return { f: f, d: null }; } });
-  })).then(function(list){
+  })).then(function(list){ loadBackups(list.map(function(x){ return { name: x.f.name, d: x.d }; })); });
+}
+function loadBackups(list){
     var items = [];
     list.forEach(function(x){
       var d = x.d;
-      if (!d || d.app !== 'chat-backup-viewer' || d.kind !== 'full-backup' || !Array.isArray(d.rooms)) { toast(x.f.name + ' 不是這個工具的完整備份檔，已略過'); return; }
+      if (!d || d.app !== 'chat-backup-viewer' || d.kind !== 'full-backup' || !Array.isArray(d.rooms)) { toast(x.name + ' 不是這個工具的完整備份檔，已略過'); return; }
       if (d.myAvatar && !GLOBAL_MY) { GLOBAL_MY = d.myAvatar; LS.set('cbv-my-avatar', d.myAvatar); }
       d.rooms.forEach(function(r){
         if (!r || !Array.isArray(r.messages) || !r.messages.length) return;
@@ -1382,7 +1401,6 @@ function readBackups(files){
     toast('完整備份裡有 ' + items.length + ' 個視窗，逐一確認要放到哪裡');
     Q = Q.concat(items);
     if (!IMPORTING) { lastTarget = null; nextImport(); }
-  });
 }
 function mergeExtras(room, full){
   var st = room.settings, fs = full.settings || {};
@@ -1406,6 +1424,141 @@ function mergeExtras(room, full){
     }
   });
   return added;
+}
+
+/* ================= 存檔碼（加密寄物） ================= */
+var BOX_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://chat-backup-box.livwei75.workers.dev';
+var BOX_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', BOX_MAX = 10 * 1024 * 1024;
+var BOX_LAST = (function(){ try { var o = JSON.parse(localStorage.getItem('cbv-box-last') || 'null'); return o && o.exp > Date.now() ? o : null; } catch (e) { return null; } })();
+function boxSetLast(o){ BOX_LAST = o; LS.set('cbv-box-last', o ? JSON.stringify(o) : ''); }
+function boxFmt(c){ return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12); }
+function boxNorm(s){
+  return String(s || '').toUpperCase().replace(/[\s\-_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+}
+function boxValid(c){ return c.length === 12 && c.split('').every(function(ch){ return BOX_ABC.indexOf(ch) >= 0; }); }
+function boxNew(){
+  var b = crypto.getRandomValues(new Uint8Array(12));
+  return Array.prototype.map.call(b, function(x){ return BOX_ABC[x & 31]; }).join('');
+}
+function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(x){ return x.toString(16).padStart(2, '0'); }).join(''); }
+function sha(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(hex); }
+function boxIds(code){ return Promise.all([sha('cbv-box-id:' + code), sha('cbv-box-del:' + code)]).then(function(a){ return { id: a[0].slice(0, 32), del: a[1] }; }); }
+function boxKey(code){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']).then(function(k){
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: new TextEncoder().encode('cbv-box-v1'), iterations: 210000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  });
+}
+function gz(str){ return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(); }
+function ungz(buf){ return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+function boxSeal(code, str){
+  return Promise.all([boxKey(code), gz(str)]).then(function(a){
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, a[0], a[1]).then(function(ct){
+      var out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12); return out;
+    });
+  });
+}
+function boxOpen(code, buf){
+  var u = new Uint8Array(buf);
+  return boxKey(code).then(function(k){ return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12)); }).then(ungz);
+}
+function boxWhen(ms){ var d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function boxLastHTML(){
+  if (!BOX_LAST || BOX_LAST.exp <= Date.now()) return '';
+  return '<p class="hint" style="margin-top:8px">上次產生的存檔碼：<b style="font-family:ui-monospace,Menlo,monospace">' + boxFmt(BOX_LAST.code) + '</b>（' + boxWhen(BOX_LAST.exp) + ' 到期）</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-box-copy">複製</button><button class="btn danger" id="s-box-del">提前刪除這組碼</button></div>';
+}
+function copyText(t, msg){
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast(msg || '已複製'); }, function(){
+    var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg || '已複製'); } catch (e) { toast('複製失敗，請手動選取'); }
+    ta.remove();
+  });
+}
+function boxFetch(path, opt){
+  return fetch(BOX_API + path, opt).catch(function(){ throw new Error('net'); });
+}
+function boxCreate(){
+  if (!S.rooms.length) { toast('還沒有任何視窗可以備份'); return; }
+  openDlg('<h3>產生存檔碼</h3><p>會把<b>所有視窗</b>（' + S.rooms.length + ' 個）的對話、書籤、頭像和設定打包，<b>在這台裝置上加密</b>後暫存到伺服器。</p>' +
+    '<p class="hint">伺服器只存得到加密後的亂碼；存檔碼只會顯示在你的畫面上，不會傳到伺服器。3 天後自動刪除。</p>' +
+    '<div id="box-msg" class="hint"></div><div class="dlg-act"><button class="btn" id="box-x">取消</button><button class="btn pri" id="box-go">產生</button></div>');
+  $('#box-x').onclick = closeDlg;
+  $('#box-go').onclick = function(){
+    var go = $('#box-go'), msg = $('#box-msg'); go.disabled = true; $('#box-x').disabled = true;
+    var code = boxNew(), str = JSON.stringify(buildFull());
+    msg.textContent = '加密中…';
+    Promise.all([boxSeal(code, str), boxIds(code)]).then(function(a){
+      var body = a[0], ids = a[1];
+      if (body.byteLength > BOX_MAX) throw new Error('big:' + (body.byteLength / 1048576).toFixed(1));
+      msg.textContent = '上傳中…（' + (body.byteLength / 1048576).toFixed(1) + ' MB）';
+      return boxFetch('/box/' + ids.id, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream', 'X-Del': ids.del }, body: body });
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(j){
+        if (res.status === 201) return j;
+        if (res.status === 413) throw new Error('big');
+        if (res.status === 429) throw new Error('many');
+        throw new Error('srv');
+      });
+    }).then(function(j){
+      var exp = j.expires || (Date.now() + 3 * 864e5);
+      boxSetLast({ code: code, exp: exp });
+      openDlg('<h3>存檔碼</h3><div class="boxcode">' + boxFmt(code) + '</div><p class="hint" style="text-align:center;margin-top:0">' + boxWhen(exp) + ' 前有效</p>' +
+        '<p>到另一台裝置打開這個網址，按「輸入存檔碼」，輸入上面這組碼就能載入。</p>' +
+        '<p class="hint">⚠️ 存檔碼就是鑰匙：拿到碼的人就能看到全部內容，請不要貼在公開的地方。<br>這組碼存的是<b>現在這一刻</b>的資料；之後有新的對話或書籤，請重新產生。<br>如果剛產生就馬上輸入卻顯示找不到，請等一分鐘再試。</p>' +
+        '<div class="dlg-act"><button class="btn" id="box-copy">複製</button><button class="btn pri" id="box-done">完成</button></div>');
+      $('#box-copy').onclick = function(){ copyText(boxFmt(code), '已複製存檔碼'); };
+      $('#box-done').onclick = closeDlg;
+    }).catch(function(e){
+      var m = String(e && e.message || '');
+      go.disabled = false; $('#box-x').disabled = false; go.textContent = '再試一次';
+      msg.innerHTML = '<span class="err">' + (m.indexOf('big') === 0 ? '資料太大' + (m.split(':')[1] ? '（' + m.split(':')[1] + ' MB）' : '') + '，超過存檔碼的 10 MB 上限。可以改用「匯出完整備份」傳檔案，或移除一些頭像和背景圖片。' :
+        m === 'many' ? '短時間內產生太多次了，請稍後再試。' :
+        m === 'net' ? '連不上伺服器，請確認網路連線後再試一次。' : '伺服器暫時無法使用，請稍後再試，或改用「匯出完整備份」。') + '</span>';
+    });
+  };
+}
+function boxEnter(){
+  openDlg('<h3>輸入存檔碼</h3><p class="hint" style="margin-top:0">輸入在另一台裝置上產生的 12 碼存檔碼（大小寫、有沒有「-」都可以）。</p>' +
+    '<input type="text" class="inp boxin" id="box-in" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">' +
+    '<div id="box-msg" class="hint"></div><div class="dlg-act"><button class="btn" id="box-x">取消</button><button class="btn pri" id="box-go">載入</button></div>');
+  var inp = $('#box-in'), go = $('#box-go'), msg = $('#box-msg');
+  setTimeout(function(){ inp.focus(); }, 50);
+  $('#box-x').onclick = closeDlg;
+  inp.onkeydown = function(e){ if (e.key === 'Enter') go.click(); };
+  inp.oninput = function(){ if (!go.disabled) msg.textContent = ''; };
+  go.onclick = function(){
+    var code = boxNorm(inp.value);
+    if (!boxValid(code)) { msg.innerHTML = '<span class="err">存檔碼是 12 個英文字母或數字，請再檢查一次。</span>'; return; }
+    go.disabled = true; msg.textContent = '下載中…';
+    boxIds(code).then(function(ids){ return boxFetch('/box/' + ids.id, { method: 'GET' }); }).then(function(res){
+      if (res.status === 404) throw new Error('nf');
+      if (res.status === 429) throw new Error('many');
+      if (!res.ok) throw new Error('srv');
+      return res.arrayBuffer();
+    }).then(function(buf){
+      msg.textContent = '解密中…';
+      return boxOpen(code, buf).catch(function(){ throw new Error('bad'); });
+    }).then(function(text){
+      var d; try { d = JSON.parse(text); } catch (e) { throw new Error('bad'); }
+      closeDlg();
+      loadBackups([{ name: '存檔碼', d: d }]);
+    }).catch(function(e){
+      var m = String(e && e.message || '');
+      go.disabled = false;
+      msg.innerHTML = '<span class="err">' + (m === 'nf' ? '找不到這組存檔碼：可能打錯、已經超過 3 天，或已經被刪除。如果是剛產生的，請等一分鐘再試。' :
+        m === 'bad' ? '無法解開這份資料，請確認存檔碼有沒有打錯。' :
+        m === 'many' ? '嘗試太多次了，請稍後再試。' :
+        m === 'net' ? '連不上伺服器，請確認網路連線後再試一次。' : '伺服器暫時無法使用，請稍後再試。') + '</span>';
+    });
+  };
+}
+function boxDelete(code, done){
+  boxIds(code).then(function(ids){ return boxFetch('/box/' + ids.id, { method: 'DELETE', headers: { 'X-Del': ids.del } }); }).then(function(res){
+    if (!res.ok) throw new Error('srv');
+    if (BOX_LAST && BOX_LAST.code === code) boxSetLast(null);
+    toast('已刪除這組存檔碼'); if (done) done();
+  }).catch(function(){ toast('刪除失敗，請稍後再試（3 天後也會自動刪除）'); });
 }
 
 /* ================= 匯出獨立網頁 ================= */
@@ -1470,6 +1623,7 @@ document.addEventListener('keydown', function(e){
 if (!READONLY) {
   $('#add-btn').onclick = function(){ $('#file-in').click(); };
   $('#drop').onclick = function(){ $('#file-in').click(); };
+  $('#w-box').onclick = function(){ boxEnter(); };
   $('#file-in').onchange = function(e){ readFiles(e.target.files); e.target.value = ''; };
   var dc = 0;
   window.addEventListener('dragenter', function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { dc++; $('#dragcover').classList.remove('hidden'); } });
