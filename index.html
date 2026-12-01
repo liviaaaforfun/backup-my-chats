@@ -263,7 +263,11 @@ textarea.inp{width:100%;min-height:70px;resize:vertical;font:inherit}
 .err{color:#e2513f;font-size:13px;margin-top:8px}
 .boxcode{font:700 26px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:3px;text-align:center;padding:16px 8px;margin:12px 0 6px;border-radius:14px;background:var(--accent-soft);color:var(--text);user-select:all;-webkit-user-select:all}
 .boxin{width:100%;text-align:center;font:600 20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
-.subh{font-weight:600;margin:14px 0 6px}
+.subh{font-weight:600;margin:14px 0 6px;display:flex;align-items:center;gap:6px}
+.qh{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);background:none;font:700 11px/1 system-ui,sans-serif;padding:0;cursor:pointer}
+.qh:hover{border-color:var(--accent);color:var(--accent)}
+.helpbody p{margin:0 0 10px;line-height:1.7}
+.helpbody ul{margin:0 0 10px;padding-left:1.2em;line-height:1.7}
 .subh:first-child{margin-top:0}
 .wbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
 .shots img{width:100%;border:1px solid var(--line);border-radius:10px;margin-top:10px;display:block}
@@ -336,7 +340,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
     <h1>對話備份閱讀器</h1>
     <p class="sub">適用卿卿我我「下載聊天內容」匯出的 .txt 檔</p>
     <div id="drop"><b>把 .txt 或完整備份檔拖曳到這裡，或點一下選擇檔案</b><span>可以一次選好幾個檔案；匯入時會比對內容，讓你確認要放進哪個視窗</span></div>
-    <div class="wbtns"><button class="btn" id="w-box">🔑 輸入存檔碼</button></div>
+    <div class="wbtns"><button class="btn" id="w-box">🔑 輸入存檔碼</button><button class="btn hidden" id="w-gd">☁️ 從 Google 雲端取回</button></div>
     <div class="steps"><b>怎麼取得備份檔？</b>
       <ol>
         <li>打開想備份的聊天室，點右上角選單</li>
@@ -344,7 +348,7 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
         <li>回到這裡匯入，就能用聊天室的樣子瀏覽</li>
       </ol>
     </div>
-    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器（除非你自己選擇產生存檔碼：資料會先在你的裝置上加密，暫存 3 天後自動刪除）。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」把 .json 檔傳過來，或是「產生存檔碼」後在這裡按「輸入存檔碼」，就能接著用。<br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
+    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器（除非你自己選擇產生存檔碼：資料會先在你的裝置上加密，暫存 3 天後自動刪除；或是存到你自己的 Google 雲端）。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」把 .json 檔傳過來，或是「產生存檔碼」後在這裡按「輸入存檔碼」，也可以連結 Google 帳號從自己的雲端取回，就能接著用。<br>📄 <a href="privacy.html" target="_blank" rel="noopener">隱私權說明</a><br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
   </div>
 </div>
 
@@ -879,11 +883,9 @@ function openSettings(){
   }
   if (!READONLY) {
     h += '<div class="sec"><h4>跨裝置</h4>' +
-      '<p class="subh">📁 完整備份檔</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-full">匯出完整備份</button><button class="btn" id="s-full-in">匯入完整備份</button></div>' +
-      '<p class="hint">把<b>所有視窗</b>的對話、書籤、分類、頭像和設定存成一個 .json 檔，用 AirDrop、iCloud 雲碟、LINE 等方式傳到另一台裝置，在那台裝置按「匯入完整備份」。檔案不會經過任何伺服器。</p>' +
-      '<p class="subh">🔑 存檔碼</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-box">產生存檔碼</button><button class="btn" id="s-box-in">輸入存檔碼</button></div>' + boxLastHTML() +
-      '<p class="hint">不用傳檔案：在這台裝置產生一組存檔碼，到另一台裝置打開這個網址、輸入存檔碼，就能把資料載回來。<br>資料會先在這台裝置上<b>加密</b>才上傳，伺服器只存得到一包亂碼，作者也看不到內容。<b>3 天後自動刪除</b>，期間內可以在好幾台裝置使用同一組碼。<br>存檔碼就是鑰匙：拿到碼的人就能看到全部內容，請不要貼在公開的地方。</p>' +
-      '<p class="hint">兩種方式匯入時都會逐一比對視窗，相同的內容自動合併，書籤也會一起合併，不會重複。</p></div>';
+      '<p class="subh">📁 完整備份檔' + qh('full') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-full">匯出完整備份</button><button class="btn" id="s-full-in">匯入完整備份</button></div>' +
+      '<p class="subh">🔑 存檔碼' + qh('box') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-box">產生存檔碼</button><button class="btn" id="s-box-in">輸入存檔碼</button></div>' + boxLastHTML() +
+      gdHTML() + '</div>';
     h += '<div class="sec"><h4>匯入與匯出</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-more">匯入更多 txt</button><button class="btn" id="s-export">匯出成網頁檔</button></div>' +
       '<p class="hint">匯出的 .html 是一個獨立檔案，包含這個視窗的全部對話、書籤、頭像和背景，雙擊就能用瀏覽器打開。<b>放上網路前請想清楚：拿到網址的人都能看到全部內容。</b></p></div>' +
       '<div class="sec"><h4>刪除</h4><button class="btn danger" id="s-del">刪除這個視窗</button><p class="hint">只會刪除這個瀏覽器裡的資料，不影響原始 txt 檔和卿卿我我裡的聊天室。</p></div>';
@@ -939,6 +941,11 @@ function openSettings(){
   var bi = $('#s-box-in'); if (bi) bi.onclick = function(){ closeDrawer(); boxEnter(); };
   var bc = $('#s-box-copy'); if (bc) bc.onclick = function(){ copyText(BOX_LAST.code, '已複製存檔碼'); };
   var bd = $('#s-box-del'); if (bd) bd.onclick = function(){ boxDelete(BOX_LAST.code, function(){ openSettings(); }); };
+  $$('.qh', body).forEach(function(el){ el.onclick = function(e){ e.preventDefault(); e.stopPropagation(); showHelp(el.dataset.help); }; });
+  var gc = $('#s-gd-link'); if (gc) gc.onclick = function(){ gdConnect(function(){ openSettings(); }); };
+  var gu = $('#s-gd-up'); if (gu) gu.onclick = function(){ closeDrawer(); gdUpload(); };
+  var gdn = $('#s-gd-down'); if (gdn) gdn.onclick = function(){ closeDrawer(); gdDownload(); };
+  var gx = $('#s-gd-unlink'); if (gx) gx.onclick = function(){ closeDrawer(); gdUnlink(); };
   var del = $('#s-del'); if (del) del.onclick = function(){
     if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '再按一次確認刪除「' + room.name + '」'; return; }
     S.rooms = S.rooms.filter(function(r){ return r !== room; });
@@ -1426,6 +1433,210 @@ function mergeExtras(room, full){
   return added;
 }
 
+/* ================= 說明視窗 ================= */
+var HELP = {
+  full: ['📁 完整備份檔',
+    '<p>把<b>所有視窗</b>的對話、書籤、分類、頭像和設定存成一個 .json 檔。</p>' +
+    '<ul><li>在這台裝置按「匯出完整備份」</li><li>用 AirDrop、iCloud 雲碟、LINE 傳給自己等方式，把檔案傳到另一台裝置</li><li>在那台裝置打開這個網址，按「匯入完整備份」選這個檔案</li></ul>' +
+    '<p>檔案不會經過任何伺服器。裡面有全部的對話內容，傳送時請注意不要傳錯人。</p>'],
+  box: ['🔑 存檔碼',
+    '<p>不用傳檔案：在這台裝置產生一組存檔碼，到另一台裝置打開這個網址、輸入存檔碼，就能把資料載回來。</p>' +
+    '<ul><li>資料會先在這台裝置上<b>加密</b>才上傳，伺服器只存得到一包亂碼，作者也看不到內容</li>' +
+    '<li><b>3 天後自動刪除</b>；3 天內可以在好幾台裝置使用同一組碼</li>' +
+    '<li>存檔碼存的是產生那一刻的資料，之後有新的對話或書籤，請重新產生</li>' +
+    '<li>上限 10 MB；頭像和背景圖很多時可能超過，可以改用完整備份檔</li></ul>' +
+    '<p>⚠️ 存檔碼就是鑰匙：拿到碼的人就能看到全部內容，請不要貼在公開的地方。</p>'],
+  gd: ['☁️ Google 雲端',
+    '<p>連結一次之後，就能把所有視窗存到<b>你自己的</b> Google 雲端硬碟；在其他裝置登入<b>同一個 Google 帳號</b>就能取回。</p>' +
+    '<ul><li>權限只有「這個工具專屬的隱藏資料夾」：工具看不到你雲端裡的照片、文件或其他任何檔案</li>' +
+    '<li>資料直接從這台裝置傳到你的 Google 雲端，不會經過作者的伺服器</li>' +
+    '<li>習慣是：換裝置前先按「上傳」，到另一台先按「取回」。如果雲端有另一台裝置比較新、這台還沒取回的資料，上傳前會先提醒你</li>' +
+    '<li>登入大約一小時後會過期，之後同步時可能要再點一下 Google 帳號，不用重新輸入密碼</li>' +
+    '<li>這個隱藏資料夾在雲端硬碟裡看不到，但會佔用你的雲端空間。想刪除：按「解除連結」時勾選刪除雲端備份，或到 Google 雲端硬碟 → 設定 → 管理應用程式</li></ul><p class="hint">詳細說明請看 <a href="privacy.html" target="_blank" rel="noopener">隱私權說明</a>。</p>']
+};
+var HELP_MERGE = '<p>匯入時會逐一比對視窗，相同的內容自動合併，書籤也會一起合併，不會重複。</p>';
+function qh(k){ return '<button type="button" class="qh" data-help="' + k + '" aria-label="說明">?</button>'; }
+function showHelp(k){
+  var x = HELP[k]; if (!x) return;
+  openDlg('<h3>' + x[0] + '</h3><div class="helpbody">' + x[1] + HELP_MERGE + '</div><div class="dlg-act"><button class="btn pri" id="help-ok">知道了</button></div>');
+  $('#help-ok').onclick = closeDlg;
+}
+
+/* ================= Google 雲端 ================= */
+var GD_CLIENT_ID = '206719838744-c965n82q5skvtooajai943lg4dl0ifsr.apps.googleusercontent.com';
+var GD_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
+var GD_FILE = 'chat-backup.json.gz', GD_API = 'https://www.googleapis.com';
+var GD = { tok: '', exp: 0, client: null, pending: null, loading: null };
+var GD_ME = (function(){ try { return JSON.parse(localStorage.getItem('cbv-gd') || 'null') || {}; } catch (e) { return {}; } })();
+function gdSave(){ LS.set('cbv-gd', JSON.stringify(GD_ME)); }
+var DEV_ID = (function(){ var v = ''; try { v = localStorage.getItem('cbv-dev-id') || ''; } catch (e) {} if (!v) { v = hex(crypto.getRandomValues(new Uint8Array(8))); LS.set('cbv-dev-id', v); } return v; })();
+function devName(){
+  var u = navigator.userAgent;
+  if (/iPhone/.test(u)) return 'iPhone';
+  if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'iPad';
+  if (/Android/.test(u)) return /Mobile/.test(u) ? 'Android 手機' : 'Android 平板';
+  if (/Macintosh/.test(u)) return 'Mac';
+  if (/Windows/.test(u)) return 'Windows 電腦';
+  if (/Linux|CrOS/.test(u)) return '電腦';
+  return '其他裝置';
+}
+function gdWhen(iso){ return iso ? boxWhen(new Date(iso).getTime()) : ''; }
+function gdHTML(){
+  if (!GD_CLIENT_ID) return '';
+  var h = '<p class="subh">☁️ Google 雲端' + qh('gd') + '</p>';
+  if (!GD_ME.email) return h + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-gd-link">連結 Google 帳號</button></div>';
+  return h + '<p class="hint" style="margin:0 0 8px">已連結：<b>' + esc(GD_ME.email) + '</b>' +
+    (GD_ME.cloud ? '<br>雲端最新備份：' + esc(GD_ME.cloud.dev) + '・' + gdWhen(GD_ME.cloud.at) : '') + '</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="s-gd-up">上傳到我的雲端</button><button class="btn" id="s-gd-down">從我的雲端取回</button><button class="btn" id="s-gd-unlink">解除連結</button></div>';
+}
+function gdLoad(){
+  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if (GD.loading) return GD.loading;
+  GD.loading = new Promise(function(res, rej){
+    var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = function(){ res(); }; sc.onerror = function(){ GD.loading = null; sc.remove(); rej(new Error('net')); };
+    document.head.appendChild(sc);
+  });
+  return GD.loading;
+}
+function gdInit(){
+  if (GD.client) return;
+  GD.client = google.accounts.oauth2.initTokenClient({
+    client_id: GD_CLIENT_ID, scope: GD_SCOPE,
+    callback: function(r){
+      var p = GD.pending; GD.pending = null; if (!p) return;
+      if (r && r.access_token) { GD.tok = r.access_token; GD.exp = Date.now() + (+r.expires_in || 3600) * 1000; p.res(GD.tok); }
+      else p.rej(new Error((r && r.error) || 'denied'));
+    },
+    error_callback: function(e){ var p = GD.pending; GD.pending = null; if (p) p.rej(new Error((e && e.type) || 'popup_closed')); }
+  });
+}
+function gdHasTok(){ return GD.tok && GD.exp - 120000 > Date.now(); }
+/* 需要登入時：Google 元件還沒載入，就先載入，再請使用者按一下「繼續」（瀏覽器規定登入視窗要由點擊開啟） */
+function gdAuth(fresh){
+  if (!fresh && gdHasTok()) return Promise.resolve(GD.tok);
+  function ask(){
+    gdInit();
+    return new Promise(function(res, rej){
+      GD.pending = { res: res, rej: rej };
+      var o = { prompt: GD_ME.email && !fresh ? '' : 'consent' };
+      if (GD_ME.email) o.login_hint = GD_ME.email;
+      try { GD.client.requestAccessToken(o); } catch (e) { GD.pending = null; rej(new Error('popup_failed_to_open')); }
+    });
+  }
+  if (window.google && google.accounts && google.accounts.oauth2) return ask();
+  return new Promise(function(res, rej){
+    openDlg('<h3>連結 Google 帳號</h3><p id="gd-prep" class="hint">正在準備 Google 登入…</p><div class="dlg-act"><button class="btn" id="gd-x">取消</button><button class="btn pri" id="gd-go" disabled>繼續</button></div>');
+    $('#gd-x').onclick = function(){ closeDlg(); rej(new Error('cancel')); };
+    gdLoad().then(function(){
+      $('#gd-prep').textContent = '接下來會跳出 Google 的視窗，請選擇你的帳號並按「允許」。';
+      var go = $('#gd-go'); go.disabled = false;
+      go.onclick = function(){ closeDlg(); ask().then(res, rej); };
+    }, function(){ closeDlg(); rej(new Error('net')); });
+  });
+}
+function gdErr(e){
+  var m = String(e && e.message || '');
+  if (m === 'cancel') return;
+  toast(m === 'popup_closed' || m === 'access_denied' || m === 'denied' ? '已取消 Google 登入' :
+    m === 'popup_failed_to_open' ? '瀏覽器擋住了 Google 登入視窗，請允許彈出視窗後再試一次' :
+    m === 'scope' ? '需要勾選「雲端硬碟」權限才能使用，請再連結一次' :
+    m === 'net' ? '連不上 Google，請確認網路連線後再試一次' :
+    m === 'auth' ? 'Google 登入已過期，請再按一次' :
+    m === 'quota' ? 'Google 雲端空間不足，無法上傳' : 'Google 雲端暫時無法使用，請稍後再試');
+}
+function gdFetch(url, opt){
+  opt = opt || {}; opt.headers = Object.assign({ Authorization: 'Bearer ' + GD.tok }, opt.headers || {});
+  return fetch(url, opt).catch(function(){ throw new Error('net'); }).then(function(r){
+    if (r.status === 401) { GD.tok = ''; throw new Error('auth'); }
+    if (r.status === 403) return r.json().catch(function(){ return {}; }).then(function(j){
+      var why = JSON.stringify(j); throw new Error(/storageQuota/i.test(why) ? 'quota' : /insufficient|scope/i.test(why) ? 'scope' : 'srv');
+    });
+    if (!r.ok) throw new Error('srv');
+    return r;
+  });
+}
+function gdFind(){
+  var q = encodeURIComponent("name='" + GD_FILE + "' and trashed=false");
+  return gdFetch(GD_API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime,size,appProperties)')
+    .then(function(r){ return r.json(); }).then(function(j){
+      var f = (j.files || [])[0] || null;
+      GD_ME.cloud = f ? { dev: (f.appProperties && f.appProperties.devName) || '其他裝置', at: f.modifiedTime } : null; gdSave();
+      return f;
+    });
+}
+function gdConnect(done){
+  gdAuth(true).then(function(){
+    return gdFetch(GD_API + '/oauth2/v3/userinfo').then(function(r){ return r.json(); });
+  }).then(function(u){
+    GD_ME.email = u.email || 'Google 帳號'; gdSave();
+    return gdFind().catch(function(){});
+  }).then(function(){ toast('已連結 Google 帳號：' + GD_ME.email); if (done) done(); }).catch(gdErr);
+}
+function gdUpload(){
+  if (!S.rooms.length) { toast('還沒有任何視窗可以上傳'); return; }
+  var found;
+  gdAuth().then(gdFind).then(function(f){
+    found = f;
+    if (f && (f.appProperties || {}).dev !== DEV_ID && f.modifiedTime !== GD_ME.seen) {
+      openDlg('<h3>雲端有比較新的資料</h3><p>雲端上的備份來自 <b>' + esc((f.appProperties || {}).devName || '其他裝置') + '</b>（' + gdWhen(f.modifiedTime) + '），這台裝置還沒取回過。</p>' +
+        '<p class="hint">直接上傳會用這台的資料<b>蓋掉</b>雲端那份，另一台裝置新增的對話和書籤就不會留在雲端。建議先取回合併，再上傳。</p>' +
+        '<div class="dlg-act"><button class="btn" id="gd-x">取消</button><button class="btn" id="gd-force">仍要上傳</button><button class="btn pri" id="gd-pull">先取回合併</button></div>');
+      $('#gd-x').onclick = closeDlg;
+      $('#gd-force').onclick = function(){ closeDlg(); gdPut(found); };
+      $('#gd-pull').onclick = function(){ closeDlg(); gdDownload(); };
+      return;
+    }
+    gdPut(f);
+  }).catch(gdErr);
+}
+function gdPut(f){
+  toast('上傳中…');
+  var meta = { name: GD_FILE, mimeType: 'application/gzip', appProperties: { dev: DEV_ID, devName: devName() } };
+  if (!f) meta.parents = ['appDataFolder'];
+  gz(JSON.stringify(buildFull())).then(function(body){
+    var url = GD_API + '/upload/drive/v3/files' + (f ? '/' + f.id : '') + '?uploadType=resumable&fields=id,modifiedTime';
+    return gdFetch(url, { method: f ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/gzip', 'X-Upload-Content-Length': String(body.byteLength) }, body: JSON.stringify(meta) })
+      .then(function(r){
+        var loc = r.headers.get('Location'); if (!loc) throw new Error('srv');
+        return gdFetch(loc, { method: 'PUT', headers: { 'Content-Type': 'application/gzip' }, body: body });
+      }).then(function(r){ return r.json(); }).then(function(j){
+        GD_ME.seen = j.modifiedTime; GD_ME.cloud = { dev: devName(), at: j.modifiedTime }; gdSave();
+        toast('已上傳到你的 Google 雲端（' + (body.byteLength / 1048576).toFixed(1) + ' MB）');
+      });
+  }).catch(gdErr);
+}
+function gdDownload(){
+  var f;
+  (GD_ME.email ? gdAuth() : gdAuth(true).then(function(){
+    return gdFetch(GD_API + '/oauth2/v3/userinfo').then(function(r){ return r.json(); }).then(function(u){ GD_ME.email = u.email || 'Google 帳號'; gdSave(); });
+  })).then(gdFind).then(function(x){
+    f = x;
+    if (!f) { toast('這個 Google 帳號的雲端還沒有備份。請先在另一台裝置按「上傳到我的雲端」。'); return null; }
+    toast('下載中…');
+    return gdFetch(GD_API + '/drive/v3/files/' + f.id + '?alt=media').then(function(r){ return r.arrayBuffer(); }).then(ungz).then(function(text){
+      var d; try { d = JSON.parse(text); } catch (e) { throw new Error('srv'); }
+      GD_ME.seen = f.modifiedTime; gdSave();
+      loadBackups([{ name: 'Google 雲端', d: d }]);
+    });
+  }).catch(gdErr);
+}
+function gdUnlink(){
+  openDlg('<h3>解除連結 Google 帳號</h3><p>這台裝置會登出 <b>' + esc(GD_ME.email || '') + '</b>，這台裡的對話不受影響。</p>' +
+    '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="gd-delcloud" style="margin-top:4px"><span>同時刪除雲端上的備份<br><span class="hint">其他裝置也將無法再從雲端取回</span></span></label>' +
+    '<div class="dlg-act"><button class="btn" id="gd-x">取消</button><button class="btn danger" id="gd-ok">解除連結</button></div>');
+  $('#gd-x').onclick = closeDlg;
+  $('#gd-ok').onclick = function(){
+    var del = $('#gd-delcloud').checked; closeDlg();
+    var p = del ? gdAuth().then(gdFind).then(function(f){ return f ? gdFetch(GD_API + '/drive/v3/files/' + f.id, { method: 'DELETE' }) : null; }) : Promise.resolve();
+    p.then(function(){
+      try { if (GD.tok && window.google && google.accounts) google.accounts.oauth2.revoke(GD.tok, function(){}); } catch (e) {}
+      GD.tok = ''; GD.exp = 0; GD_ME = {}; gdSave();
+      toast(del ? '已解除連結，並刪除雲端上的備份' : '已解除連結');
+    }).catch(gdErr);
+  };
+}
+
 /* ================= 存檔碼（加密寄物） ================= */
 var BOX_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://chat-backup-box.livwei75.workers.dev';
 var BOX_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', BOX_MAX = 10 * 1024 * 1024;
@@ -1624,6 +1835,7 @@ if (!READONLY) {
   $('#add-btn').onclick = function(){ $('#file-in').click(); };
   $('#drop').onclick = function(){ $('#file-in').click(); };
   $('#w-box').onclick = function(){ boxEnter(); };
+  if (GD_CLIENT_ID) { $('#w-gd').classList.remove('hidden'); $('#w-gd').onclick = function(){ gdDownload(); }; }
   $('#file-in').onchange = function(e){ readFiles(e.target.files); e.target.value = ''; };
   var dc = 0;
   window.addEventListener('dragenter', function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { dc++; $('#dragcover').classList.remove('hidden'); } });

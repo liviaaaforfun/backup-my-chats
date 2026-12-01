@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱私權說明｜對話備份閱讀器</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--accent:#e9548a;--text:#1f1f22;--muted:#6a6a72;--bg:#fbf0f3;--card:#fff;--line:#ececf0}
+  @media (prefers-color-scheme:dark){:root{--text:#ececf0;--muted:#a0a0aa;--bg:#17171b;--card:#1f1f25;--line:#2e2e35}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+  .card{background:var(--card);border-radius:18px;padding:28px 26px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+  h1{font-size:26px;margin:0 0 4px}
+  .date{color:var(--muted);font-size:14px;margin:0 0 24px}
+  h2{font-size:18px;margin:28px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+  h2:first-of-type{border-top:0;padding-top:0}
+  ul{padding-left:1.3em;margin:6px 0}
+  li{margin:4px 0}
+  a{color:var(--accent)}
+  code{font-size:.9em;background:var(--bg);padding:1px 6px;border-radius:6px}
+  .back{display:inline-block;margin-bottom:16px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 回到對話備份閱讀器</a>
+  <div class="card">
+    <h1>隱私權說明</h1>
+    <p class="date">最後更新：2026 年 12 月 2 日</p>
+
+    <p>「對話備份閱讀器」是一個免費的個人小工具，讓你把聊天匯出的 .txt 檔，用聊天室的樣子瀏覽。這份說明告訴你：工具會碰到哪些資料、存在哪裡、誰看得到，以及怎麼刪除。</p>
+
+    <h2>平常使用：資料只在你的瀏覽器裡</h2>
+    <ul>
+      <li>你匯入的對話、書籤、頭像和設定，只存在<b>你這台裝置的瀏覽器</b>裡（IndexedDB 和 localStorage）。</li>
+      <li>不會上傳到作者的伺服器，作者也看不到。</li>
+      <li>這個網站沒有放任何追蹤碼、廣告或分析工具。</li>
+      <li>想刪除：在工具的設定裡「刪除這個視窗」，或清除這個網站的瀏覽器資料。</li>
+    </ul>
+
+    <h2>跨裝置之一：完整備份檔</h2>
+    <ul>
+      <li>「匯出完整備份」會在你的裝置上產生一個 .json 檔，由你自己決定怎麼傳到其他裝置。</li>
+      <li>過程不經過任何伺服器。檔案裡有全部的對話內容，請自己妥善保管。</li>
+    </ul>
+
+    <h2>跨裝置之二：存檔碼</h2>
+    <ul>
+      <li>只有在你按下「產生存檔碼」時才會上傳。</li>
+      <li>資料會先在你的裝置上<b>加密</b>（PBKDF2 + AES-GCM 256），才上傳到作者在 Cloudflare 上的暫存空間。伺服器只收到加密後的資料，以及由存檔碼算出來的取件編號。</li>
+      <li>存檔碼本身<b>不會</b>傳到伺服器。沒有存檔碼就無法解開資料，作者也一樣。</li>
+      <li>資料會在 <b>3 天後自動刪除</b>，你也可以隨時在設定裡「提前刪除這組碼」。</li>
+      <li>為了防止濫用，Cloudflare 會短暫用到連線的 IP 位址來限制次數；工具本身不會記錄或保存 IP。</li>
+    </ul>
+
+    <h2>跨裝置之三：Google 雲端</h2>
+    <p>只有在你按下「連結 Google 帳號」並在 Google 的畫面同意之後才會使用。工具會申請以下權限：</p>
+    <ul>
+      <li><code>drive.appdata</code>：讓工具在你的 Google 雲端硬碟裡，存取<b>專屬於這個工具的隱藏資料夾</b>。工具<b>看不到也無法存取</b>你雲端裡的照片、文件或任何其他檔案。</li>
+      <li><code>openid</code>、<code>email</code>：取得你的 Google 帳號電子郵件，只用來在畫面上顯示「已連結：某某帳號」，方便你確認兩台裝置用的是同一個帳號。</li>
+    </ul>
+    <p>關於這些資料：</p>
+    <ul>
+      <li>備份檔直接從你的裝置傳到<b>你自己的</b> Google 雲端，不會經過作者的伺服器，作者也看不到。</li>
+      <li>登入用的通行證只保存在瀏覽器的記憶體裡，關掉網頁就會消失；工具不會保存你的 Google 密碼。</li>
+      <li>電子郵件地址只存在你這台裝置的瀏覽器裡，不會傳給任何人。</li>
+      <li>工具不會把從 Google 取得的資料用於廣告、販售，或分享給任何第三方，也不會用來訓練任何人工智慧模型。工具對 Google 使用者資料的使用方式，遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API 服務使用者資料政策</a>，包括其中的「有限使用」規定。</li>
+      <li>想刪除：在工具的設定裡按「解除連結」並勾選「同時刪除雲端上的備份」；或到 Google 雲端硬碟 → 設定 → 管理應用程式，刪除這個工具的隱藏資料；也可以到 <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google 帳戶的第三方連結</a> 撤銷授權。</li>
+    </ul>
+
+    <h2>開放原始碼</h2>
+    <p>網站和存檔碼伺服器的程式碼都公開在 <a href="https://github.com/liviaaaforfun/backup-my-chats" target="_blank" rel="noopener">GitHub</a>，任何人都可以檢查。</p>
+
+    <h2>聯絡</h2>
+    <p>對這份說明有任何疑問，請寄信到 <a href="mailto:liviaaaforfun.tools@gmail.com">liviaaaforfun.tools@gmail.com</a>。</p>
+  </div>
+</main>
+</body>
+</html>
