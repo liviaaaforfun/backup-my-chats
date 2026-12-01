@@ -271,6 +271,24 @@ textarea.inp{width:100%;min-height:70px;resize:vertical;font:inherit}
 html[data-layout="web"] .shot-in{padding-left:18px!important;padding-right:18px!important}
 html[data-layout="mobile"] #dlg{align-items:end;padding:0}
 html[data-layout="mobile"] #dlg .box{border-radius:20px 20px 0 0;max-height:88vh;width:min(480px,100%);padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:5px 12px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.bm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+details.acc{padding:0}
+details.acc>summary{list-style:none;cursor:pointer;padding:16px 2px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:6px;transition:transform .15s}
+details.acc[open]>summary::after{transform:rotate(-135deg)}
+details.acc>.acc-b{padding:0 2px 16px}
+.tglrow{display:flex;flex-wrap:wrap;gap:8px}
+.tglrow label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--card)}
+.tglrow input{accent-color:var(--accent);width:16px;height:16px}
+.shot-prev{margin-top:12px;max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--hover)}
+.sp-sizer{position:relative;overflow:hidden}
+.sp-page{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--chat-bg);overflow:hidden}
+html[data-layout="web"] #dlg .box{width:min(620px,100%)}
 @media print{#side,#top,#months,.pager,.acts{display:none!important}#scroller{overflow:visible}#app{height:auto;display:block}}
 </style>
 </head>
@@ -821,6 +839,7 @@ function openDate(){
 }
 
 /* ================= 設定 ================= */
+var OPEN_SEC = {};
 var THEMES = [['pink', '粉色'], ['mint', '薄荷綠'], ['cream', '奶茶'], ['night', '夜間']];
 function openSettings(){
   var room = S.cur, st = room.settings, h = '';
@@ -829,7 +848,7 @@ function openSettings(){
       '<div class="field"><label>我是</label><select id="s-user">' + speakersOf(room).map(function(s){ return '<option' + (s === room.user ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
       '<p class="hint">「我是」決定哪一方的訊息顯示在右邊。原始檔標頭：' + esc(room.title) + '</p></div>';
     var myScope = st.myAvatar ? '這個視窗專用' : '所有視窗共用';
-    h += '<div class="sec"><h4>頭像（點頭像可以更換）</h4>' +
+    h += '<div class="sec"><h4>頭像與名稱</h4><p class="hint" style="margin:0 0 6px">點頭像可以更換。</p>' +
       '<div class="who-set">' + avHTML(roomAv(room), room.name, 'data-pick="room"') + '<div class="tx"><b>視窗頭貼</b><br><small>用在聊天列表和標題列' + (st.roomAvatar ? '' : '；沒設定時用角色頭像') + '</small></div>' + (st.roomAvatar ? '<button class="btn sm" data-rm="room">移除</button>' : '') + '</div>' +
       '<div class="who-set">' + avHTML(charAv(room), nameOf(room, { r: 'char' }), 'data-pick="char"') + '<div class="tx"><input type="text" class="inp" data-nm="char" value="' + esc(st.names.char || '') + '" placeholder="' + esc(room.char) + '" style="width:100%"><small>角色頭像和顯示名稱（原名：' + esc(room.char) + '）</small></div>' + (st.charAvatar ? '<button class="btn sm" data-rm="char">移除</button>' : '') + '</div>' +
       '<div class="who-set">' + avHTML(myAv(room), nameOf(room, { r: 'me' }), 'data-pick="me"') + '<div class="tx"><input type="text" class="inp" data-nm="me" value="' + esc(st.names.me || '') + '" placeholder="' + esc(room.userName) + '" style="width:100%"><small>我的頭像（' + myScope + '）和顯示名稱</small></div></div>' +
@@ -856,6 +875,16 @@ function openSettings(){
   }
   openDrawer('設定', h);
   var body = $('#drawer-body');
+  $$('.sec', body).forEach(function(sec){
+    var h4 = $('h4', sec); if (!h4) return;
+    var t = h4.textContent, d = document.createElement('details');
+    d.className = 'sec acc'; d.open = !!OPEN_SEC[t];
+    var sm = document.createElement('summary'); sm.textContent = t; d.appendChild(sm);
+    var inner = document.createElement('div'); inner.className = 'acc-b';
+    h4.remove(); while (sec.firstChild) inner.appendChild(sec.firstChild);
+    d.appendChild(inner); sec.replaceWith(d);
+    d.addEventListener('toggle', function(){ OPEN_SEC[t] = d.open; });
+  });
   function rerender(){ save(room); renderRooms(); renderTopAv(); refreshKeep(); }
   var nm = $('#s-name'); if (nm) nm.oninput = function(){ room.name = nm.value || room.title; $('#top-title').textContent = room.name; save(room); renderRooms(); };
   var us = $('#s-user'); if (us) us.onchange = function(){ setUser(room, us.value); rerender(); openSettings(); };
@@ -1018,19 +1047,19 @@ function openBookmark(k){
   }
   draw();
 }
-var BMF = 'all', BMMGR = false;
+var BMF = 'all', BMMGR = false, BMSORT = LS.get('cbv-bmsort', 'desc');
 function openBookmarks(){
   var room = S.cur;
-  var keys = Object.keys(room.bookmarks).filter(function(k){ return room._ix.has(k); }).sort(function(a, b){ return room._ix.get(a) - room._ix.get(b); });
+  var keys = Object.keys(room.bookmarks).filter(function(k){ return room._ix.has(k); }).sort(function(a, b){ return BMSORT === 'asc' ? room._ix.get(a) - room._ix.get(b) : room._ix.get(b) - room._ix.get(a); });
   var counts = {};
   keys.forEach(function(k){ room.bookmarks[k].cats.forEach(function(c){ counts[c] = (counts[c] || 0) + 1; }); });
   if (BMF !== 'all' && !room.cats.some(function(c){ return c.id === BMF; })) BMF = 'all';
   var chips = '<button class="tg' + (BMF === 'all' ? ' on' : '') + '" data-f="all">全部 ' + keys.length + '</button>' +
     room.cats.map(function(c){ return '<button class="tg' + (BMF === c.id ? ' on' : '') + '" data-f="' + c.id + '">' + esc(c.name) + ' ' + (counts[c.id] || 0) + '</button>'; }).join('');
-  var mgr = '';
+  var mgr = '', mgrList = '';
   if (!READONLY && room.cats.length) {
-    mgr = '<button class="btn sm" id="bm-mgr" style="margin:2px 0 6px">' + (BMMGR ? '完成' : '管理分類') + '</button>';
-    if (BMMGR) mgr += '<div class="mgr">' + room.cats.map(function(c){ return '<div class="field"><input type="text" class="inp" data-ren="' + c.id + '" value="' + esc(c.name) + '"><button class="btn sm danger" data-delc="' + c.id + '">刪除</button></div>'; }).join('') + '<p class="hint">刪除分類不會刪掉書籤，只是把它們從這個分類移出。</p></div>';
+    mgr = '<button class="btn sm" id="bm-mgr">' + (BMMGR ? '完成' : '管理分類') + '</button>';
+    if (BMMGR) mgrList = '<div class="mgr">' + room.cats.map(function(c){ return '<div class="field"><input type="text" class="inp" data-ren="' + c.id + '" value="' + esc(c.name) + '"><button class="btn sm danger" data-delc="' + c.id + '">刪除</button></div>'; }).join('') + '<p class="hint">刪除分類不會刪掉書籤，只是把它們從這個分類移出。</p></div>';
   }
   var list = keys.filter(function(k){ return BMF === 'all' || room.bookmarks[k].cats.indexOf(BMF) >= 0; }).map(function(k){
     var m = room.messages[room._ix.get(k)], b = room.bookmarks[k];
@@ -1039,9 +1068,11 @@ function openBookmarks(){
       '<div style="margin-top:4px">' + b.cats.map(function(id){ var n = catName(room, id); return n ? '<span class="tg">' + esc(n) + '</span>' : ''; }).join('') + '</div></button>';
   }).join('');
   var empty = keys.length ? '這個分類還沒有書籤。' : '還沒有書籤。長按訊息（電腦按右鍵）就能加入書籤。';
-  openDrawer(room.name + ' 的書籤', '<div>' + chips + '</div>' + mgr + '<div style="margin-top:6px">' + (list || '<p class="hint">' + empty + '</p>') + '</div>');
+  var sorter = '<div class="seg"><button data-sort="desc" class="' + (BMSORT === 'desc' ? 'on' : '') + '">新到舊</button><button data-sort="asc" class="' + (BMSORT === 'asc' ? 'on' : '') + '">舊到新</button></div>';
+  openDrawer(room.name + ' 的書籤', '<div>' + chips + '</div><div class="bm-tools">' + sorter + mgr + '</div>' + (BMMGR ? mgrList : '') + '<div style="margin-top:6px">' + (list || '<p class="hint">' + empty + '</p>') + '</div>');
   var body = $('#drawer-body');
   $$('[data-f]', body).forEach(function(el){ el.onclick = function(){ BMF = el.dataset.f; openBookmarks(); }; });
+  $$('[data-sort]', body).forEach(function(el){ el.onclick = function(){ BMSORT = el.dataset.sort; LS.set('cbv-bmsort', BMSORT); openBookmarks(); }; });
   var mg = $('#bm-mgr'); if (mg) mg.onclick = function(){ BMMGR = !BMMGR; openBookmarks(); };
   $$('[data-ren]', body).forEach(function(el){ el.onchange = function(){ var v = el.value.trim(); var c = room.cats.filter(function(x){ return x.id === el.dataset.ren; })[0]; if (c && v) { c.name = v; save(room); openBookmarks(); } }; });
   $$('[data-delc]', body).forEach(function(el){ el.onclick = function(){
@@ -1073,19 +1104,79 @@ function refreshSel(){
   $$('#msgs [data-k]').forEach(function(r){ r.classList.toggle('picked', S.sel.has(r.dataset.k)); });
 }
 function shotOpts(){ try { return Object.assign({ who: true, status: false, foot: false }, JSON.parse(LS.get('cbv-shot', '{}'))); } catch (e) { return { who: true, status: false, foot: false }; } }
+function shotW(){ return document.documentElement.dataset.layout === 'mobile' ? 420 : 760; }
+function shotCls(o){ return 'shot-in' + (o.who ? '' : ' shot-nowho') + (o.status ? '' : ' shot-nostatus'); }
+function shotBg(){
+  var st = S.cur.settings;
+  return st.bg ? '<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:url(' + st.bg + ') center/cover"></div><div style="position:absolute;left:0;top:0;right:0;bottom:0;background:var(--chat-bg);opacity:' + (st.bgOver / 100) + '"></div>' : '';
+}
+function shotInner(blocks, o, foot){
+  return '<div class="' + shotCls(o) + '" style="position:relative;padding:10px 0 ' + (o.foot ? 0 : 16) + 'px">' + blocks.join('') +
+    (o.foot ? '<div class="shot-foot">' + esc(foot) + '</div>' : '') + '</div>';
+}
+var SHOT = null;
 function openShotDlg(){
   if (!S.sel.size) { toast('先點選要擷取的訊息'); return; }
-  var o = shotOpts();
-  openDlg('<h3>產生截圖</h3><p class="hint" style="margin:0 0 8px">已選 ' + S.sel.size + ' 則，會依時間排列；太長會自動分成好幾張。</p>' +
-    '<div class="togs"><label>顯示名字和時間<input type="checkbox" id="o-who"' + (o.who ? ' checked' : '') + '></label>' +
-    '<label>包含狀態欄<input type="checkbox" id="o-status"' + (o.status ? ' checked' : '') + '></label>' +
-    '<label>底部加上視窗名稱和日期<input type="checkbox" id="o-foot"' + (o.foot ? ' checked' : '') + '></label></div>' +
-    '<div class="dlg-act"><button class="btn" id="o-cancel">取消</button><button class="btn pri" id="o-go">產生</button></div>');
+  var room = S.cur, o = shotOpts();
+  var idxs = Array.from(S.sel).map(function(k){ return room._ix.get(k); }).filter(function(i){ return i != null; }).sort(function(a, b){ return a - b; });
+  var d0 = room.messages[idxs[0]].d.replace(/-/g, '.'), d1 = room.messages[idxs[idxs.length - 1]].d.replace(/-/g, '.');
+  SHOT = { o: o, idxs: idxs, d0: d0, foot: room.name + '・' + (d0 === d1 ? d0 : d0 + ' ~ ' + d1),
+    blocks: idxs.map(function(i){ return '<div class="sb">' + msgHTML(room, room.messages[i], i, true) + '</div>'; }) };
+  openDlg('<h3>擷取對話</h3><p class="hint" style="margin:0 0 10px">已選 ' + idxs.length + ' 則，依時間排列。切換下面的選項，預覽會立刻更新。</p>' +
+    '<div class="tglrow"><label><input type="checkbox" id="o-who"' + (o.who ? ' checked' : '') + '>名字和時間</label>' +
+    '<label><input type="checkbox" id="o-status"' + (o.status ? ' checked' : '') + '>狀態欄</label>' +
+    '<label><input type="checkbox" id="o-foot"' + (o.foot ? ' checked' : '') + '>底部視窗名稱和日期</label></div>' +
+    '<div id="shot-prev" class="shot-prev"><div id="sp-size"></div></div>' +
+    '<div id="shot-act" class="dlg-act"><button class="btn" id="o-cancel">取消</button><button class="btn pri" id="o-dl">下載圖片</button></div>');
+  ['who', 'status', 'foot'].forEach(function(k){ $('#o-' + k).onchange = function(e){ SHOT.o[k] = e.target.checked; LS.set('cbv-shot', JSON.stringify(SHOT.o)); drawShotPrev(); }; });
   $('#o-cancel').onclick = closeDlg;
+  $('#o-dl').onclick = shotChoose;
+  drawShotPrev();
+}
+function drawShotPrev(){
+  var box = $('#shot-prev'); if (!box || !SHOT) return;
+  var W = shotW();
+  box.innerHTML = '<div class="sp-sizer"><div class="sp-page" style="width:' + W + 'px">' + shotBg() + shotInner(SHOT.blocks, SHOT.o, SHOT.foot) + '</div></div>';
+  var page = $('.sp-page', box), sizer = $('.sp-sizer', box);
+  var sc = Math.min(1, (box.clientWidth - 2) / W);
+  SHOT.H = Math.ceil(page.offsetHeight) + 2;
+  page.style.transform = 'scale(' + sc + ')';
+  sizer.style.height = Math.ceil(SHOT.H * sc) + 'px';
+}
+var MAXPX = 16000000, MAXDIM = 32000;
+function longScale(W, H){ return Math.min(2, Math.sqrt(MAXPX / (W * H)), MAXDIM / H); }
+function splitPages(W){
+  var holder = document.createElement('div');
+  holder.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + W + 'px';
+  document.body.appendChild(holder);
+  holder.innerHTML = '<div class="' + shotCls(SHOT.o) + '">' + SHOT.blocks.join('') + '</div>';
+  var pages = [[]], acc = 0, MAXH = 3200;
+  $$('.sb', holder).forEach(function(b, i){
+    var h = b.offsetHeight;
+    if (acc + h > MAXH && pages[pages.length - 1].length) { pages.push([]); acc = 0; }
+    pages[pages.length - 1].push(SHOT.blocks[i]); acc += h;
+  });
+  var jobs = pages.map(function(pg, n){
+    var inner = shotInner(pg, SHOT.o, SHOT.foot + (pages.length > 1 ? '（' + (n + 1) + '/' + pages.length + '）' : ''));
+    holder.innerHTML = inner;
+    return { inner: inner, H: Math.ceil(holder.firstChild.getBoundingClientRect().height) + 2 };
+  });
+  holder.remove();
+  return jobs;
+}
+function shotChoose(){
+  var W = shotW(), H = SHOT.H, sc = longScale(W, H), jobs = splitPages(W);
+  var warn = sc < 1 ? '（很長，解析度會自動降低；想要清楚一點建議切成小圖）' : '';
+  $('#shot-act').outerHTML = '<div id="shot-act"><div class="sec" style="padding:10px 0 0"><h4>下載方式</h4><div class="cklist">' +
+    '<label><input type="radio" name="sp" value="long" checked>一整張長圖' + warn + '</label>' +
+    '<label><input type="radio" name="sp" value="split"' + (jobs.length < 2 ? ' disabled' : '') + '>切成小圖（' + jobs.length + ' 張）' + (jobs.length < 2 ? '：內容不長，不需要切' : '') + '</label></div></div>' +
+    '<div class="dlg-act"><button class="btn" id="o-back">返回</button><button class="btn pri" id="o-go">產生圖片</button></div></div>';
+  $('#o-back').onclick = function(){ $('#shot-act').outerHTML = '<div id="shot-act" class="dlg-act"><button class="btn" id="o-cancel">取消</button><button class="btn pri" id="o-dl">下載圖片</button></div>'; $('#o-cancel').onclick = closeDlg; $('#o-dl').onclick = shotChoose; };
   $('#o-go').onclick = function(){
-    var opt = { who: $('#o-who').checked, status: $('#o-status').checked, foot: $('#o-foot').checked };
-    LS.set('cbv-shot', JSON.stringify(opt));
-    makeShots(opt).catch(function(err){ console.error(err); openDlg('<h3>產生失敗</h3><p class="hint">這個瀏覽器沒辦法產生截圖，可以換 Safari 或 Chrome 再試一次。</p><div class="dlg-act"><button class="btn pri" id="o-x">關閉</button></div>'); $('#o-x').onclick = closeDlg; });
+    var mode = $('input[name=sp]:checked').value;
+    var list = mode === 'long' ? [{ inner: shotInner(SHOT.blocks, SHOT.o, SHOT.foot), H: H, sc: sc }] : jobs.map(function(j){ return { inner: j.inner, H: j.H, sc: 2 }; });
+    $('#shot-act').innerHTML = '<p class="hint">產生中…' + (list.length > 1 ? '（共 ' + list.length + ' 張）' : '') + '</p>';
+    makeShots(list, W).catch(function(err){ console.error(err); $('#shot-act').innerHTML = '<p class="err">這個瀏覽器沒辦法產生截圖，可以換 Safari 或 Chrome 再試一次。</p>'; });
   };
 }
 function shotCSS(){
@@ -1094,22 +1185,21 @@ function shotCSS(){
     .replace(/(^|[\s,}])html(?=[\s,{\[])/g, '$1.R')
     .replace(/(^|[\s,}])body(?=[\s,{])/g, '$1.R');
 }
-function renderPNG(inner, W, H){
-  var root = document.documentElement, st = S.cur.settings;
+function renderPNG(inner, W, H, sc){
+  var root = document.documentElement;
   var wrap = document.createElement('div');
   wrap.className = 'R';
   wrap.setAttribute('data-layout', root.dataset.layout || 'web');
   wrap.setAttribute('data-theme', root.dataset.theme || 'pink');
   wrap.setAttribute('style', (root.getAttribute('style') || '') + ';width:' + W + 'px;height:' + H + 'px;position:relative;overflow:hidden;background:var(--chat-bg)');
-  var bgl = st.bg ? '<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:url(' + st.bg + ') center/cover"></div><div style="position:absolute;left:0;top:0;right:0;bottom:0;background:var(--chat-bg);opacity:' + (st.bgOver / 100) + '"></div>' : '';
-  wrap.innerHTML = '<style>' + shotCSS() + '</style>' + bgl + '<div style="position:relative">' + inner + '</div>';
+  wrap.innerHTML = '<style>' + shotCSS() + '</style>' + shotBg() + inner;
   var xml = new XMLSerializer().serializeToString(wrap);
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
   return new Promise(function(res, rej){
     var img = new Image();
     img.onload = function(){
-      var c = document.createElement('canvas'), sc = 2;
-      c.width = W * sc; c.height = H * sc;
+      var c = document.createElement('canvas');
+      c.width = Math.floor(W * sc); c.height = Math.floor(H * sc);
       var g = c.getContext('2d'); g.scale(sc, sc);
       g.drawImage(img, 0, 0, W, H);
       setTimeout(function(){
@@ -1121,50 +1211,21 @@ function renderPNG(inner, W, H){
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 }
-function makeShots(o){
-  var room = S.cur;
-  var idxs = Array.from(S.sel).map(function(k){ return room._ix.get(k); }).filter(function(i){ return i != null; }).sort(function(a, b){ return a - b; });
-  openDlg('<h3>產生中…</h3><p class="hint">請稍候，長的對話會需要幾秒鐘。</p>');
-  var mobile = document.documentElement.dataset.layout === 'mobile', W = mobile ? 420 : 760, MAXH = 3200;
-  var cls = 'shot-in' + (o.who ? '' : ' shot-nowho') + (o.status ? '' : ' shot-nostatus');
-  var holder = document.createElement('div');
-  holder.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + W + 'px';
-  document.body.appendChild(holder);
-  holder.innerHTML = '<div class="' + cls + '">' + idxs.map(function(i){ return '<div class="sb">' + msgHTML(room, room.messages[i], i, true) + '</div>'; }).join('') + '</div>';
-  var blocks = $$('.sb', holder), pages = [[]], acc = 0;
-  blocks.forEach(function(b){
-    var h = b.offsetHeight;
-    if (acc + h > MAXH && pages[pages.length - 1].length) { pages.push([]); acc = 0; }
-    pages[pages.length - 1].push(b.outerHTML); acc += h;
-  });
-  var d0 = room.messages[idxs[0]].d.replace(/-/g, '.'), d1 = room.messages[idxs[idxs.length - 1]].d.replace(/-/g, '.');
-  var foot = room.name + '・' + (d0 === d1 ? d0 : d0 + ' ~ ' + d1);
-  var jobs = pages.map(function(pg, n){
-    var inner = '<div class="' + cls + '" style="padding:10px 0 ' + (o.foot ? 0 : 16) + 'px">' + pg.join('') +
-      (o.foot ? '<div class="shot-foot">' + esc(foot) + (pages.length > 1 ? '（' + (n + 1) + '/' + pages.length + '）' : '') + '</div>' : '') + '</div>';
-    holder.innerHTML = inner;
-    var H = Math.ceil(holder.firstChild.getBoundingClientRect().height) + 2;
-    return { inner: inner, H: H };
-  });
-  holder.remove();
-  var out = [];
-  return jobs.reduce(function(pr, j){ return pr.then(function(){ return renderPNG(j.inner, W, j.H).then(function(b){ out.push(b); }); }); }, Promise.resolve()).then(function(){
-    var base = room.name.replace(/[\\/:*?"<>|]/g, '_') + '_' + d0.replace(/\./g, '');
+function makeShots(list, W){
+  var room = S.cur, out = [];
+  return list.reduce(function(pr, j){ return pr.then(function(){ return renderPNG(j.inner, W, j.H, j.sc).then(function(b){ out.push(b); }); }); }, Promise.resolve()).then(function(){
+    var base = room.name.replace(/[\\/:*?"<>|]/g, '_') + '_' + SHOT.d0.replace(/\./g, '');
     var files = out.map(function(b, i){ return new File([b], base + (out.length > 1 ? '_' + (i + 1) : '') + '.png', { type: 'image/png' }); });
     var urls = files.map(function(f){ return URL.createObjectURL(f); });
-    openDlg('<h3>截圖完成' + (files.length > 1 ? '（' + files.length + ' 張）' : '') + '</h3>' +
-      '<div class="shots">' + urls.map(function(u){ return '<img src="' + u + '" alt="截圖預覽">'; }).join('') + '</div>' +
-      '<div class="dlg-act"><button class="btn" id="sh-close">完成</button><button class="btn pri" id="sh-save">' + (COARSE ? '儲存／分享' : '下載圖片') + '</button></div>');
+    function save(){
+      if (COARSE && navigator.canShare && navigator.canShare({ files: files })) navigator.share({ files: files }).catch(function(){});
+      else files.forEach(function(f, i){ setTimeout(function(){ var a = document.createElement('a'); a.href = urls[i]; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, i * 300); });
+    }
+    $('#shot-act').innerHTML = '<p class="hint" style="margin-top:12px">完成：' + files.length + ' 張圖片' + (COARSE ? '，按「儲存／分享」可以存到照片。' : '，已開始下載；沒有出現的話按「再下載一次」。') + '</p>' +
+      '<div class="dlg-act"><button class="btn" id="sh-close">完成</button><button class="btn pri" id="sh-save">' + (COARSE ? '儲存／分享' : '再下載一次') + '</button></div>';
     $('#sh-close').onclick = function(){ urls.forEach(function(u){ URL.revokeObjectURL(u); }); closeDlg(); exitSelect(); };
-    $('#sh-save').onclick = function(){
-      if (COARSE && navigator.canShare && navigator.canShare({ files: files })) {
-        navigator.share({ files: files }).catch(function(){});
-      } else {
-        files.forEach(function(f, i){
-          setTimeout(function(){ var a = document.createElement('a'); a.href = urls[i]; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, i * 300);
-        });
-      }
-    };
+    $('#sh-save').onclick = save;
+    if (!COARSE) save();
   });
 }
 

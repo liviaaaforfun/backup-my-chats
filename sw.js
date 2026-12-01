@@ -1,5 +1,5 @@
 // 對話備份閱讀器：離線快取。更新網頁內容後，把 VERSION 改一個新數字。
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'chat-backup-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
