@@ -1,7 +1,7 @@
 // 對話備份閱讀器：離線快取。更新網頁內容後，把 VERSION 改一個新數字。
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'chat-backup-' + VERSION;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './yuanliv-logo.png', './privacy.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

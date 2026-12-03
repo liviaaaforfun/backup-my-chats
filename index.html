@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>對話備份閱讀器</title>
-<meta name="theme-color" content="#fbf0f3" id="theme-color">
+<meta name="theme-color" content="#faf8f5" id="theme-color">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png" id="fav">
 <style>
 :root{
-  --accent:#e9548a; --accent-soft:#fbe1ea; --chat-bg:#fbf0f3; --card:#ffffff; --me-bg:#f8d9e4;
+  --accent:#c0ab80; --accent-soft:#f6f2eb; --chat-bg:#faf8f5; --card:#ffffff; --me-bg:#f1ece2;
   --text:#1f1f22; --narr:#8c8c92; --side:#ffffff; --line:#ececf0; --muted:#8a8a90; --fs:16px;
   --hover:#f3f3f5; --panel:#ffffff;
 }
@@ -152,6 +152,10 @@ mark{background:#ffe066;color:#000;border-radius:3px;padding:0 1px}
 .steps{background:var(--card);border-radius:20px;padding:18px 22px;margin-top:18px;line-height:1.9;font-size:15px}
 .steps ol{margin:6px 0 0;padding-left:1.3em}
 .note{font-size:13px;color:var(--muted);line-height:1.8;margin-top:16px}
+.wfoot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-size:12.5px}
+.wfoot a{color:var(--muted)}
+.wfoot a:hover{color:var(--accent)}
+.wlogo{width:min(230px,62%);aspect-ratio:480/73;margin:16px auto 0;background:var(--text);opacity:.2;-webkit-mask:url(yuanliv-logo.png) center/contain no-repeat;mask:url(yuanliv-logo.png) center/contain no-repeat}
 #dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:20px}
 #dlg .box{background:var(--panel);border-radius:20px;width:min(520px,100%);max-height:85vh;overflow:auto;padding:22px}
 #dlg h3{margin:0 0 6px}
@@ -348,7 +352,8 @@ html[data-layout="web"] #dlg .box{width:min(620px,100%)}
         <li>回到這裡匯入，就能用聊天室的樣子瀏覽</li>
       </ol>
     </div>
-    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器（除非你自己選擇產生存檔碼：資料會先在你的裝置上加密，暫存 3 天後自動刪除；或是存到你自己的 Google 雲端）。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」把 .json 檔傳過來，或是「產生存檔碼」後在這裡按「輸入存檔碼」，也可以連結 Google 帳號從自己的雲端取回，就能接著用。<br>📄 <a href="privacy.html" target="_blank" rel="noopener">隱私權說明</a><br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
+    <p class="note">🔒 檔案只在你的瀏覽器裡讀取和保存，不會上傳到任何伺服器（除非你自己選擇產生存檔碼：資料會先在你的裝置上加密，暫存 3 天後自動刪除；或是存到你自己的 Google 雲端）。清除瀏覽器資料會一併清掉，請保留原始 .txt 檔。<br>匯入後可以自訂頭像、背景與配色，也可以匯出成一個獨立的網頁檔，離線或換電腦都能打開。<br>🔁 換裝置：在舊裝置的設定裡「匯出完整備份」把 .json 檔傳過來，或是「產生存檔碼」後在這裡按「輸入存檔碼」，也可以連結 Google 帳號從自己的雲端取回，就能接著用。<br>📱 想像 App 一樣用：iPhone 用 Safari 開啟後按「分享 → 加入主畫面」；Android 用 Chrome 選單裡的「安裝應用程式」。</p>
+    <footer class="wfoot"><a href="privacy.html" target="_blank" rel="noopener">隱私權說明</a><div class="wlogo" role="img" aria-label="Crafted by YuanLiv"></div></footer>
   </div>
 </div>
 
@@ -515,7 +520,7 @@ function migrate(room){
     room.v = 2;
   }
   st.names = st.names || {};
-  st.theme = st.theme || 'pink'; st.accent = st.accent || '#e9548a';
+  st.theme = st.theme || 'sand'; st.accent = st.accent || (st.theme === 'pink' ? '#e9548a' : '#c0ab80');
   st.bg = st.bg || ''; st.bgOver = st.bgOver == null ? 75 : st.bgOver; st.fs = st.fs || 16;
   st.charAvatar = st.charAvatar || ''; st.myAvatar = st.myAvatar || ''; st.roomAvatar = st.roomAvatar || '';
   room.name = room.name || room.title;
@@ -684,19 +689,19 @@ function shade(hex, amt){
   return '#' + [mix(r), mix(g), mix(b)].map(function(x){ return x.toString(16).padStart(2, '0'); }).join('');
 }
 function applyLook(){
-  var room = S.cur, st = room ? room.settings : { theme: 'pink', accent: '#e9548a', fs: 16, bg: '', bgOver: 75 };
+  var room = S.cur, st = room ? room.settings : { theme: 'sand', accent: '#c0ab80', fs: 16, bg: '', bgOver: 75 };
   var root = document.documentElement;
   root.dataset.theme = st.theme;
   root.style.setProperty('--accent', st.accent);
   root.style.setProperty('--fs', st.fs + 'px');
-  if (st.theme === 'pink') {
+  if (st.theme === 'pink' || st.theme === 'sand') {
     root.style.setProperty('--accent-soft', shade(st.accent, .85));
     root.style.setProperty('--chat-bg', shade(st.accent, .92));
     root.style.setProperty('--me-bg', shade(st.accent, .78));
   } else { ['--accent-soft', '--chat-bg', '--me-bg'].forEach(function(p){ root.style.removeProperty(p); }); }
   $('#bg').style.backgroundImage = st.bg ? 'url(' + st.bg + ')' : '';
   $('#bg-over').style.opacity = st.bg ? st.bgOver / 100 : 1;
-  setTimeout(function(){ $('#theme-color').setAttribute('content', getComputedStyle(root).getPropertyValue('--chat-bg').trim() || '#fbf0f3'); }, 0);
+  setTimeout(function(){ $('#theme-color').setAttribute('content', getComputedStyle(root).getPropertyValue('--chat-bg').trim() || '#faf8f5'); }, 0);
 }
 
 /* ================= 畫面 ================= */
@@ -853,7 +858,8 @@ function openDate(){
 
 /* ================= 設定 ================= */
 var OPEN_SEC = {};
-var THEMES = [['pink', '粉色'], ['mint', '薄荷綠'], ['cream', '奶茶'], ['night', '夜間']];
+var THEME_ACCENT = { sand: '#c0ab80', pink: '#e9548a' };
+var THEMES = [['sand', '米金'], ['pink', '粉色'], ['mint', '薄荷綠'], ['cream', '奶茶'], ['night', '夜間']];
 function openSettings(){
   var room = S.cur, st = room.settings, h = '';
   if (!READONLY) {
@@ -924,7 +930,7 @@ function openSettings(){
   }; });
   var myRoom = $('#s-my-room'); if (myRoom) myRoom.onclick = function(){ pickImage(240, true, function(url){ st.myAvatar = url; rerender(); openSettings(); }); };
   var myShared = $('#s-my-shared'); if (myShared) myShared.onclick = function(){ st.myAvatar = ''; rerender(); openSettings(); };
-  $$('[data-th]', body).forEach(function(el){ el.onclick = function(){ st.theme = el.dataset.th; applyLook(); save(room); openSettings(); }; });
+  $$('[data-th]', body).forEach(function(el){ el.onclick = function(){ st.theme = el.dataset.th; if (THEME_ACCENT[st.theme]) st.accent = THEME_ACCENT[st.theme]; applyLook(); save(room); openSettings(); }; });
   $$('[data-lay]', body).forEach(function(el){ el.onclick = function(){ setLayoutPref(el.dataset.lay); openSettings(); }; });
   var ins = $('#s-install'); if (ins) ins.onclick = function(){ installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; openSettings(); }); };
   $('#s-accent').oninput = function(e){ st.accent = e.target.value; applyLook(); save(room); };
@@ -1218,7 +1224,7 @@ function renderPNG(inner, W, H, sc){
   var wrap = document.createElement('div');
   wrap.className = 'R';
   wrap.setAttribute('data-layout', root.dataset.layout || 'web');
-  wrap.setAttribute('data-theme', root.dataset.theme || 'pink');
+  wrap.setAttribute('data-theme', root.dataset.theme || 'sand');
   wrap.setAttribute('style', (root.getAttribute('style') || '') + ';width:' + W + 'px;height:' + H + 'px;position:relative;overflow:hidden;background:var(--chat-bg)');
   wrap.innerHTML = '<style>' + shotCSS() + '</style>' + shotBg() + inner;
   var xml = new XMLSerializer().serializeToString(wrap);
